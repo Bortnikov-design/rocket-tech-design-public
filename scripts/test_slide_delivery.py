@@ -25,7 +25,7 @@ def shape(name, text, x, y, width, height, *, hidden=False, align='l', id=2):
         <p:txBody><a:bodyPr/><a:p><a:pPr algn="{align}"/><a:r><a:t>{text}</a:t></a:r></a:p></p:txBody></p:sp>'''
 
 
-def write_pptx(path, footer, hidden, page_count, inset, note):
+def write_pptx(path, footer, hidden, page_count, inset, note, metric):
     slides = ''.join(f'<p:sldId id="{255 + i}" r:id="rId{i}"/>' for i in range(1, page_count + 1))
     relationships = ''.join(f'<Relationship Id="rId{i}" Target="slides/slide{i}.xml"/>'
                             for i in range(1, page_count + 1))
@@ -44,12 +44,14 @@ def write_pptx(path, footer, hidden, page_count, inset, note):
                 pieces.append(shape('Text 7', '* SOURCE TEXT CONTINUED HERE', 48, 942, 350, 50, id=7))
             if hidden:
                 pieces.append(shape('Text 6', 'HIDDEN', 48, 1012, 200, 20, hidden=True, id=6))
+            if metric is not None:
+                pieces.append(shape('Metric', metric, 48, 250, 400, 90, id=8))
             archive.writestr(f'ppt/slides/slide{i}.xml',
                              f'<p:sld xmlns:p="{SLIDE_NS}" xmlns:a="{DRAW_NS}"><p:cSld><p:spTree>'
                              + ''.join(pieces) + '</p:spTree></p:cSld></p:sld>')
 
 
-def write_pdf(path, footer, effect, page_count, inset, note):
+def write_pdf(path, footer, effect, page_count, inset, note, metric):
     canvas = Canvas(str(path), pagesize=(960, 540))
     for i in range(1, page_count + 1):
         canvas.setFillColor(HexColor('#000000'))
@@ -64,6 +66,8 @@ def write_pdf(path, footer, effect, page_count, inset, note):
         canvas.setFont('Helvetica', 12)
         canvas.drawString(inset / 2, 540 - inset / 2 - 12, 'TEST')
         canvas.drawString(648, 178, 'WORK PLAN DETAIL')
+        if metric is not None:
+            canvas.drawString(24, 375, metric)
         if effect in ('overlap', 'transparent'):
             canvas.saveState()
             canvas.setFillColor(HexColor('#1A1919'))
@@ -95,11 +99,12 @@ def write_pdf(path, footer, effect, page_count, inset, note):
 
 class DeliveryTest(unittest.TestCase):
     def run_delivery(self, *, effect=None, footer='TEST DECK', pdf_footer=None, hidden=False,
-                     pdf_pages=1, pptx_pages=1, inset=48, note=False):
+                     pdf_pages=1, pptx_pages=1, inset=48, note=False,
+                     pdf_metric=None, pptx_metric=None):
         with tempfile.TemporaryDirectory() as tmp:
             pdf, pptx = Path(tmp) / 'test.pdf', Path(tmp) / 'test.pptx'
-            write_pdf(pdf, footer if pdf_footer is None else pdf_footer, effect, pdf_pages, inset, note)
-            write_pptx(pptx, footer, hidden, pptx_pages, inset, note)
+            write_pdf(pdf, footer if pdf_footer is None else pdf_footer, effect, pdf_pages, inset, note, pdf_metric)
+            write_pptx(pptx, footer, hidden, pptx_pages, inset, note, pptx_metric)
             return subprocess.run([sys.executable, str(SCRIPT), str(pdf), str(pptx)],
                                   text=True, capture_output=True, check=False)
 
@@ -158,6 +163,15 @@ class DeliveryTest(unittest.TestCase):
         result = self.run_delivery(pdf_footer='OTHER DECK')
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn('текст подвала различается', result.stderr)
+
+    def test_detects_an_accent_number_missing_from_pdf(self):
+        result = self.run_delivery(pptx_metric='42,5 %', pdf_metric='42 %')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn('PDF #01: в тексте PDF отсутствует числовое значение PPTX', result.stderr)
+
+    def test_accepts_matching_number_with_different_spacing(self):
+        result = self.run_delivery(pptx_metric='42,5\u00a0%', pdf_metric='42,5%')
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_does_not_accept_old_margin_even_inside_safe_area(self):
         result = self.run_delivery(inset=56)

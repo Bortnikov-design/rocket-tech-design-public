@@ -19,17 +19,36 @@ from tokens import contrast
 LIGHT_NUMBER = TOKENS["primitives"]["color"][TOKENS["accent_number"]["light"]["color"]].upper()
 WHITE = (255, 255, 255)
 SOURCE_NOTE = re.compile(r"^(?:[*†‡]|(?:источник(?:и)?|сноска|примечание|sources?|footnote)\b)", re.I)
+NUMBER_LABEL = r"[+−-]?\s*[0-9]+(?:[.,][0-9]+)?(?:\s*%)?"
+STANDALONE_NUMBER = re.compile(rf"(?:от\s+|до\s+)?({NUMBER_LABEL})", re.I)
+NUMBER_IN_TEXT = re.compile(rf"(?<![\w.,])({NUMBER_LABEL})(?!\w|[.,][0-9]|\s*%)")
 
 
 def footer_words(rows):
     return Counter(word for row in rows if is_footer(row) for word in words(row.value))
 
 
+def normalized_number(value):
+    return "".join(value.split()).replace("−", "-").replace(",", ".")
+
+
+def missing_number_labels(pptx_rows, pdf_rows):
+    expected = Counter(
+        normalized_number(match[1]) for row in pptx_rows
+        if not is_footer(row) and (match := STANDALONE_NUMBER.fullmatch(row.value))
+    )
+    actual = Counter(
+        normalized_number(match[1]) for row in pdf_rows if not is_footer(row)
+        for match in NUMBER_IN_TEXT.finditer(row.value)
+    )
+    return expected - actual
+
+
 def check_pptx(path, errors):
     with ZipFile(path) as archive:
         check_template_footers(archive, "PPTX", errors)
         width, height, targets = pptx_slides(archive)
-        footers = []
+        slides = []
         for number, target in enumerate(targets, 1):
             where = f"PPTX #{number:02}"
             slide = ET.fromstring(archive.read(target))
@@ -38,8 +57,8 @@ def check_pptx(path, errors):
                     if not is_footer(row) and row.bounds[1] >= TOKENS["grid"]["content_bottom"]
                     and SOURCE_NOTE.match(row.value) else row for row in rows]
             check_page(rows, number, len(targets), where, errors, require_pagination=False)
-            footers.append([row for row in rows if is_footer(row)])
-        return width / height, footers
+            slides.append(rows)
+        return width / height, slides
 
 
 def page_text_rows(page, pptx_footer):
@@ -222,20 +241,25 @@ def check_delivery(pdf_path, pptx_path):
     import pdfplumber
 
     errors = []
-    aspect, footers = check_pptx(pptx_path, errors)
+    aspect, slides = check_pptx(pptx_path, errors)
     with pdfplumber.open(pdf_path) as pdf:
         total = len(pdf.pages)
-        if not total or total != len(footers):
-            errors.append(f"Число страниц различается или равно нулю (PDF {total}, PPTX {len(footers)})")
+        if not total or total != len(slides):
+            errors.append(f"Число страниц различается или равно нулю (PDF {total}, PPTX {len(slides)})")
         for index, page in enumerate(pdf.pages):
             where = f"PDF #{index + 1:02}"
             if not isclose(page.width / page.height, aspect, rel_tol=.001):
                 errors.append(f"{where}: соотношение сторон отличается от PPTX")
-            footer = footers[index] if index < len(footers) else []
+            pptx_rows = slides[index] if index < len(slides) else []
+            footer = [row for row in pptx_rows if is_footer(row)]
             rows = page_text_rows(page, footer)
             check_page(rows, index + 1, total, where, errors, pdf=True, require_pagination=False)
-            if index < len(footers) and footer_words(rows) != footer_words(footer):
-                errors.append(f"{where}: текст подвала различается между PDF и PPTX")
+            if index < len(slides):
+                if footer_words(rows) != footer_words(footer):
+                    errors.append(f"{where}: текст подвала различается между PDF и PPTX")
+                missing = missing_number_labels(pptx_rows, rows)
+                for value, count in missing.items():
+                    errors.append(f"{where}: в тексте PDF отсутствует числовое значение PPTX {value} (×{count})")
             check_page_ink(page, where, errors)
             page.close()
     return total, errors
