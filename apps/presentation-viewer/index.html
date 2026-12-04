@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ededee">
+  <title>Rocket Tech · Просмотр презентаций</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./viewer.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="identity"><img src="./assets/wordmark-black.svg" alt="Rocket Tech"><span class="separator"></span><span id="deck-title">Просмотр презентации</span></div>
+    <div class="actions">
+      <button id="open" class="quiet">Открыть файл</button>
+      <div class="menu-anchor"><button id="export" class="export-button" aria-expanded="false" aria-controls="export-menu">Скачать <svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg></button>
+        <div id="export-menu" class="popover export-menu" hidden>
+          <button data-export="pdf"><span>PDF</span><small>Для просмотра и отправки</small></button>
+          <button data-export="pptx"><span>PowerPoint</span><small id="pptx-note">Редактируемые текст и фигуры</small></button>
+          <button data-export="json"><span>Исходник</span><small>Открыть в этом просмотрщике</small></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="stage" tabindex="0" aria-label="Слайд презентации" aria-busy="true">
+    <div id="slide-host"></div>
+    <section id="overview-screen" aria-label="Все слайды" hidden>
+      <div id="slide-grid"></div>
+      <button id="close-overview" class="icon-button" aria-label="Вернуться к слайду" title="Вернуться к слайду (Esc)"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </section>
+    <div id="loading" role="status">Загрузка презентации…</div>
+  </main>
+  <footer class="bottom-bar">
+    <nav class="pager" aria-label="Навигация по слайдам">
+      <button id="overview" class="icon-button" title="Все слайды (G)" aria-label="Все слайды"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+      <span class="pager-divider"></span>
+      <button id="previous" class="icon-button" title="Предыдущий слайд" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button id="counter" title="Перейти к слайду"><span id="current">01</span><span class="slash">/</span><span id="total">07</span></button>
+      <button id="next" class="icon-button" title="Следующий слайд" aria-label="Следующий слайд"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+    </nav>
+    <button id="fullscreen" class="icon-button fullscreen" title="Полный экран (F)" aria-label="Полный экран"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+  </footer>
+  <div class="progress"><div id="progress-fill"></div></div>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="open-dialog" aria-labelledby="open-heading"><div class="dialog-header"><h2 id="open-heading">Открыть презентацию</h2><button class="icon-button close-dialog" aria-label="Закрыть">✕</button></div><div class="open-body"><label class="drop-zone" for="file-input"><svg viewBox="0 0 32 32"><path d="M7 5h12l6 6v16H7zM19 5v7h6M12 19h8m-8 4h6"/></svg><strong>Выберите или перетащите файл</strong><span>PDF, исходник JSON или изображения PNG / JPG</span><input id="file-input" type="file" accept=".pdf,.json,image/png,image/jpeg,image/webp" multiple></label><p>Файлы открываются только в вашем браузере.</p><p class="muted">Из PDF можно сохранить PPTX с изображениями страниц. Для редактируемого PowerPoint используйте исходник презентации.</p><button id="demo" class="quiet">Открыть демонстрацию</button></div></dialog>
+  <dialog id="goto-dialog" aria-labelledby="goto-heading"><form method="dialog"><div class="dialog-header"><h2 id="goto-heading">Перейти к слайду</h2><button class="icon-button" value="cancel" aria-label="Закрыть">✕</button></div><div class="goto-body"><label for="slide-number">Номер слайда</label><input id="slide-number" type="number" min="1" step="1" required><button value="go" class="export-button">Перейти</button></div></form></dialog>
+  <script type="module" src="./app.js"></script>
+</body></html>

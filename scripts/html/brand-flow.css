@@ -1,0 +1,36 @@
+/* Put the flow layer inside a positioned slide, before the slide content. */
+[data-rt-flow] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-image: var(--rt-flow-fallback, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+[data-rt-flow] > [data-rt-flow-canvas] {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-rt-flow][data-rt-flow-live] {
+    background-image: none;
+  }
+
+  [data-rt-flow][data-rt-flow-live] > [data-rt-flow-canvas] {
+    display: block;
+  }
+}
+
+@media print {
+  [data-rt-flow] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

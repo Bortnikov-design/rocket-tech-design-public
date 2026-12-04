@@ -1,0 +1,31 @@
+const assert = require('node:assert/strict');
+const {reviewLayoutRelations: review} = require('./review-layout-relations.js');
+const n = (id, x, y, width, height) => ({id, absoluteBoundingBox: {x, y, width, height}});
+const a = n('a', 48, 232, 438, 704), b = n('b', 510, 232, 438, 704);
+const container = n('table', 48, 576, 1824, 408);
+const header = n('header', 48, 576, 1808, 48);
+const parent = n('parent', 48, 567, 399, 74), child = n('child', 48, 686, 190, 59);
+const link = {node: {id: 'branch'}, parent, child, start: {x: 256, y: 649}, end: {x: 150.5, y: 694}};
+assert.deepEqual(review({rows: [{nodes: [a, b], gap: 24}]}), []);
+b.absoluteBoundingBox.x = 502;
+assert.equal(review({rows: [{nodes: [a, b], gap: 24}]})[0].rule, 'gap');
+assert.deepEqual(review({backdrops: [{node: header, container}], links: [link]}).map(x => x.rule),
+  ['backdrop-width', 'link-start', 'link-end']);
+header.absoluteBoundingBox.width = 1824;
+link.start = {x: 247.5, y: 641}; link.end = {x: 143, y: 686};
+assert.deepEqual(review({backdrops: [{node: header, container}], links: [link]}), []);
+const content = n('content', 80, 256, 390, 600);
+assert.equal(review({panels: [{node: a, content, padding: {left: 24, top: 24}}]})[0].rule, 'padding-left');
+content.absoluteBoundingBox.x = 72;
+assert.deepEqual(review({panels: [{node: a, content, padding: {left: 24, top: 24}}]}), []);
+assert.throws(() => review({backdrops: [{node: {}, container}]}), /Missing measured bounds/);
+const style = require('../../tokens/tokens.json').card_layout;
+const ca = {...n('card-a', 48, 320, 576, 356), cornerRadius: 8};
+const cb = {...n('card-b', 672, 320, 576, 356), cornerRadius: 8};
+assert.deepEqual(review({cardRows: [[ca, cb]], cardStyle: style}).map(x => x.rule),
+  ['card-radius', 'card-radius', 'gap']);
+ca.cornerRadius = cb.cornerRadius = style.radius;
+cb.absoluteBoundingBox.x = ca.absoluteBoundingBox.x + ca.absoluteBoundingBox.width + style.gap;
+assert.deepEqual(review({cardRows: [[ca, cb]], cardStyle: style}), []);
+assert.throws(() => review({cardRows: [[ca, cb]]}), /tokens.card_layout/);
+console.log('Проверки gap, padding, шапок и концов связей прошли.');

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/refresh_agent.py\" --user-prompt-submit",
+            "timeout": 15,
+            "statusMessage": "Checking Harness updates"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/refresh_agent.py\" --user-prompt-submit",
+            "timeout": 15,
+            "statusMessage": "Проверка обновлений Rocket Tech"
+          }
+        ]
+      }
+    ]
+  }
+}

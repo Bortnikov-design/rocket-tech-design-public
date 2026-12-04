@@ -1,0 +1,83 @@
+/* Сгенерировано scripts/tokens.py из tokens/tokens.json — руками не править */
+:root, [data-theme="dark"] {
+  --color-bg-slide: #000000;
+  --color-bg-card: #1A1919;
+  --color-bg-plate: #1A1919;
+  --color-bg-accent: #F27931;
+  --color-bg-accent-subtle: #2C1609;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #C6C6C6;
+  --color-text-muted: #8C8C8C;
+  --color-text-accent: #F27931;
+  --color-text-accent-large: #F27931;
+  --color-number-accent-fill-top: #FFA169;
+  --color-number-accent-fill-bottom: #DB6412;
+  --color-text-on-accent: #000000;
+  --color-text-on-plate: #FFFFFF;
+  --color-text-ghost: #8C8C8C;
+  --color-line-default: #6E6E6E;
+  --color-line-strong: #C6C6C6;
+  --color-line-accent: #F27931;
+  --color-category-1-strong: #C4F0FF;
+  --color-category-1-subtle: #02232E;
+  --color-category-2-strong: #A3FFC8;
+  --color-category-2-subtle: #072100;
+  --color-category-3-strong: #ECE0FF;
+  --color-category-3-subtle: #1D0C2A;
+  --color-data-neutral: #6E6E6E;
+  --color-data-neutral-2: #D9D9D9;
+}
+[data-theme="light"] {
+  --color-bg-slide: #FFFFFF;
+  --color-bg-card: #F5F4F2;
+  --color-bg-plate: #000000;
+  --color-bg-accent: #F87528;
+  --color-bg-accent-subtle: #FEF1E9;
+  --color-text-primary: #000000;
+  --color-text-secondary: #3C3C3C;
+  --color-text-muted: #6E6E6E;
+  --color-text-accent: #F87528;
+  --color-text-accent-large: #F87528;
+  --color-number-accent-fill-top: #F87528;
+  --color-number-accent-fill-bottom: #F87528;
+  --color-text-on-accent: #000000;
+  --color-text-on-plate: #FFFFFF;
+  --color-text-ghost: #6E6E6E;
+  --color-line-default: #8C8C8C;
+  --color-line-strong: #3C3C3C;
+  --color-line-accent: #F87528;
+  --color-category-1-strong: #098DB9;
+  --color-category-1-subtle: #C4F0FF;
+  --color-category-2-strong: #1B8500;
+  --color-category-2-subtle: #A3FFC8;
+  --color-category-3-strong: #7531A9;
+  --color-category-3-subtle: #ECE0FF;
+  --color-data-neutral: #8C8C8C;
+  --color-data-neutral-2: #3C3C3C;
+}
+:root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-120: 120px;
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-card: 16px;
+  --radius-full: 999px;
+  --card-gap: 16px;
+  --card-radius: 16px;
+  --card-padding: 32px;
+  --card-group-gap: 32px;
+  --font-display: "Stratos LC Web", "Fira Sans Condensed", sans-serif;
+  --font-text: "Stratos LC Web", "Exo 2", sans-serif;
+}

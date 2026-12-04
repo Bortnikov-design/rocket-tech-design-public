@@ -1,0 +1,7 @@
+node_modules/
+dist/
+qa/
+.openai/
+.DS_Store
+*.tar.gz
+assets/
