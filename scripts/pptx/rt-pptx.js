@@ -36,7 +36,7 @@ function deck(PptxGenJS, theme = 'Dark', opts = {}) {
   const pres = new PptxGenJS();
   pres.layout = 'LAYOUT_WIDE';
   pres.theme = { headFontFace: FACE.display, bodyFontFace: FACE.text };
-  const col = tok => { const ref = TOK.themes[theme][tok]; if (!ref) throw new Error('no color ' + tok); return TOK.primitives.color[ref].slice(1); };
+  const col = tok => { if (tok === 'line/strong') tok = 'line/default'; const ref = TOK.themes[theme][tok]; if (!ref) throw new Error('no color ' + tok); return TOK.primitives.color[ref].slice(1); };
   const ST = TOK.typography.styles;
   const logo = policy.wordmark;
   const png = file => 'image/png;base64,' + fs.readFileSync(path.join(ROOT, file)).toString('base64');
@@ -104,14 +104,14 @@ function deck(PptxGenJS, theme = 'Dark', opts = {}) {
   function rect(slide, x, y, w, h, fill, o = {}) {
     const stroke = o.line ? o.lw || 2 : 0;
     const {left, top, width, height} = insetOutline({left: x, top: y, width: w, height: h}, stroke, o.name || 'Прямоугольник');
-    return slide.addShape(pres.shapes.RECTANGLE, { x: i(left), y: i(top), w: i(width), h: i(height), fill: fill ? { color: col(fill) } : { type: 'none' }, line: o.line ? { color: col(o.line), width: stroke / 2, dashType: o.dash ? 'dash' : 'solid' } : { type: 'none' }, objectName: o.name });
+    return slide.addShape(pres.shapes.RECTANGLE, { x: i(left), y: i(top), w: i(width), h: i(height), fill: fill ? { color: col(fill) } : { type: 'none' }, line: o.line ? { color: col(o.line), transparency: ['line/default', 'line/strong'].includes(o.line) ? 35 : 0, width: stroke / 2, dashType: o.dash ? 'dash' : 'solid' } : { type: 'none' }, objectName: o.name });
   }
   // Линия из (x1, y1) в (x2, y2); o = {tok, w (px), dash, end: наконечник}
   function line(slide, x1, y1, x2, y2, o = {}) {
     const left = Math.min(x1, x2), top = Math.min(y1, y2), width = Math.abs(x2 - x1), height = Math.abs(y2 - y1);
     assertContentBox({left, top, width, height}, o.name || 'Линия');
     slide.addShape(pres.shapes.LINE, { x: i(left), y: i(top), w: i(width), h: i(height), flipH: x2 < x1, flipV: y2 < y1, objectName: o.name,
-      line: { color: col(o.tok || 'line/default'), width: (o.w || 2) / 2, dashType: o.dash ? 'dash' : 'solid', endArrowType: o.end ? 'arrow' : undefined } });
+      line: { color: col(o.tok || 'line/default'), transparency: !o.tok || ['line/default', 'line/strong'].includes(o.tok) ? 35 : 0, width: (o.w || 2) / 2, dashType: o.dash ? 'dash' : 'solid', endArrowType: o.end ? 'arrow' : undefined } });
   }
   // Штриховка прямоугольника линиями «/» с шагом step: прогноз, цель, будущий период. o = {tok, w (px), step}
   function hatch(slide, x, y, w, h, o = {}) {
@@ -121,10 +121,10 @@ function deck(PptxGenJS, theme = 'Dark', opts = {}) {
       line(slide, x + u1, y + h - v1, x + u2, y + h - v2, { tok: o.tok || 'line/default', w: o.w || 2 });
     }
   }
-  // Marker: номер в круге 40 px; accent — заполненный, иначе контур line/default (все линии одного вида, решение CEO 13.11.2026)
+  // Marker: заполненный круг без обводки; номера без ведущих нулей, буквы сохраняются.
   function marker(slide, num, x, y, accent, d = 40) {
-    slide.addText(String(num), { shape: pres.shapes.OVAL, x: i(x), y: i(y), w: i(d), h: i(d), margin: 0, align: 'center', valign: 'middle', fontFace: FACE.display, fontSize: ST['number/marker'].size / 2,
-      color: col(accent ? 'text/on-accent' : 'text/primary'), fill: { color: col(accent ? 'bg/accent' : 'bg/slide') }, line: accent ? { type: 'none' } : { color: col('line/default'), width: 1 }, isTextBox: false });
+    slide.addText(String(num).replace(/^0+(?=\d)/, ''), { shape: pres.shapes.OVAL, x: i(x), y: i(y), w: i(d), h: i(d), margin: 0, align: 'center', valign: 'middle', fontFace: FACE.display, fontSize: ST['number/marker'].size / 2,
+      color: col(accent ? 'text/on-accent' : 'text/primary'), fill: { color: col(accent ? 'bg/accent' : 'bg/marker-neutral') }, line: { color: col(accent ? 'bg/accent' : 'bg/marker-neutral'), transparency: 100 }, isTextBox: false });
   }
   // Бейдж-капсула: accent — заливка, иначе контур
   function badge(slide, label, x, y, accent, o = {}) {

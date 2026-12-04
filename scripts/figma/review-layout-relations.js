@@ -1,6 +1,6 @@
 // Read-only. Передавайте измеренные узлы, смысловые группы и реальные концы путей.
 // Ничего не ищет по всему файлу; схема проверяется только по указанным связям.
-function reviewLayoutRelations({rows = [], cardRows = [], cardStyle, panels = [], backdrops = [], links = [], tolerance = 0.75} = {}) {
+function reviewLayoutRelations({rows = [], cardRows = [], cardStyle, verticalGaps = [], panels = [], backdrops = [], links = [], tolerance = 0.75} = {}) {
   if (!(tolerance >= 0 && Number.isFinite(tolerance))) throw Error('Invalid tolerance');
   const issues = [];
   const box = node => {
@@ -36,6 +36,12 @@ function reviewLayoutRelations({rows = [], cardRows = [], cardStyle, panels = []
       if (!near(actual, gap)) report(nodes[i], 'gap', actual, gap);
       if (!near(a.y, b.y)) report(nodes[i], 'row-alignment', b.y, a.y);
     }
+  }
+  for (const {above, below, minimum} of verticalGaps) {
+    if (!Number.isFinite(minimum)) throw Error('Missing minimum vertical gap');
+    const a = box(above), b = box(below);
+    const actual = b.y - a.y - a.height;
+    if (actual + tolerance < minimum) report(below, 'vertical-gap', actual, minimum);
   }
   for (const {node, content, padding} of panels) {
     const p = box(node), c = box(content);

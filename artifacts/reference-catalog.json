@@ -630,6 +630,7 @@
     },
     "icons": {
       "directory": "brand/iconoteka/regular-stroke",
+      "index": "brand/iconoteka/index.json",
       "label": "outline",
       "library": "Iconoteka",
       "license": "brand/iconoteka/LICENSE",
