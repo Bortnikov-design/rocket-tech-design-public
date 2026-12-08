@@ -51,3 +51,6 @@ html:fullscreen .pager,body:fullscreen .pager{background:rgba(20,20,20,.85);bord
 html:fullscreen #total,html:fullscreen .slash,body:fullscreen #total,body:fullscreen .slash{color:#777}
 html:fullscreen .pager-divider,body:fullscreen .pager-divider{background:#333}
 html:fullscreen .icon-button:hover,html:fullscreen #counter:hover,body:fullscreen .icon-button:hover,body:fullscreen #counter:hover{background:#ffffff14}
+
+/* Overview opens immediately, without view-transition or grid entrance motion. */
+body.overview-mode #slide-grid,body.overview-mode #overview-screen{animation:none!important;transition:none!important}

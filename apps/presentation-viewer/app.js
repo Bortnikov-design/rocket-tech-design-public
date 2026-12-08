@@ -5,12 +5,8 @@ import {clampIndex,WheelPager,bindFullscreenControls} from './navigation.js';
 const $=s=>document.querySelector(s),host=$('#slide-host'),stage=$('#stage'),wheel=new WheelPager();
 let state={kind:'model',deck:{title:'Rocket Tech',width:1920,height:1080,slides:[]},index:0,pdf:null,original:null},generation=0,toastTimer,busy=false,overviewOpen=false,overviewObserver,ready=false;
 const demo=()=>validateDeck(createDemoDeck(measureInk));
-let viewTransition;
-function transitionView(change){
-  viewTransition?.skipTransition();
-  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){viewTransition=document.startViewTransition(change);viewTransition.finished.catch(()=>{});}
-  else change();
-}
+function transitionView(change){change();}
+
 const count=()=>state.kind==='pdf'?state.pdf.numPages:state.deck.slides.length;
 const title=()=>state.deck.title;
 const pageName=i=>state.kind==='pdf'?`Слайд ${i+1}`:state.deck.slides[i].title;
@@ -70,7 +66,6 @@ function buildOverview(){
 }
 function overview(){if(ready&&!overviewOpen)transitionView(buildOverview);}
 $('#overview').onclick=overview;
-$('#close-overview').onclick=()=>transitionView(()=>{closeOverview();stage.focus();});
 document.addEventListener('keydown',e=>{
   if(!ready)return;
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
