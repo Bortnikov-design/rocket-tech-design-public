@@ -2,40 +2,38 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import layout from '../pptx/slide-layout.js';
+import {resolveRocketTechFonts} from './fonts.mjs';
+export {resolveRocketTechFonts, rocketTechTypeface} from './fonts.mjs';
 
 const {TOK, SLIDE, SAFE, FOOTER_STYLE, BLEED_BACKGROUNDS, assertContentBox, assertFooterAnchors,
   isFooterText, footerRows, lightAccentNumberFill} = layout;
 const require = createRequire(import.meta.url);
 const footerLinks = new WeakMap();
 
-// Имена гарнитур для text.style.typeface в Artifact Tool.
-const brandFaces = [
-  { family: 'Stratos LC Web Light', file: 'StratosLCWeb-Light.ttf' },
-  { family: 'Stratos LC Web', file: 'StratosLCWeb-Regular.ttf' },
-  { family: 'Stratos LC Web Medium', file: 'StratosLCWeb-Medium.ttf' },
-];
-
-export async function prepareRocketTechPdf({ registerPdfFontFace, canvas, fontDir }) {
-  const faces = await Promise.all(brandFaces.map(async ({ family, file }) => {
-    const path = join(fontDir, file);
-    try {
-      return { family, path, source: await readFile(path) };
-    } catch (error) {
-      throw new Error(`Для экспорта PDF нужен файл шрифта ${file} в ${fontDir}`, { cause: error });
-    }
-  }));
+export async function prepareRocketTechPdf({registerPdfFontFace, canvas, fontDir, fontDirs,
+  includeSystemFonts = true, artifactCanvas,
+  runtimeNodeModules = process.env.RUNTIME_NODE_MODULES ?? process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES}) {
+  const faces = await resolveRocketTechFonts({fontDir, fontDirs, includeSystemFonts});
+  let renderer = artifactCanvas;
+  if (!renderer && runtimeNodeModules) {
+    // Use the renderer belonging to this Artifact Tool runtime, not a global install.
+    const artifactRequire = createRequire(join(runtimeNodeModules, '@oai/artifact-tool/package.json'));
+    renderer = artifactRequire('skia-canvas');
+  }
   for (const { family, path, source } of faces) {
     if (!canvas.GlobalFonts.registerFromPath(path, family)) {
       throw new Error(`Не удалось загрузить ${family} для расчёта строк PDF`);
     }
-    registerPdfFontFace({ family, source });
+    await registerPdfFontFace({ family, source });
+    if (renderer) renderer.FontLibrary.use(family, [path]);
   }
   // В Node у Artifact Tool должен быть холст для замера строк тем же шрифтом.
   globalThis.OffscreenCanvas = class {
     constructor(width, height) {
-      return canvas.createCanvas(width, height);
+      return renderer ? new renderer.Canvas(width, height) : canvas.createCanvas(width, height);
     }
   };
+  return {faces: faces.map(({family, path, weight}) => ({family, path, weight}))};
 }
 
 export function applyRocketTechPdfAccentNumber(shape, theme) {
