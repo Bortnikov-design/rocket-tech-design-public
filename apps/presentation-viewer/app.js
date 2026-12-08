@@ -1,9 +1,9 @@
 import {createDemoDeck} from './demo.js';
 import {validateDeck} from './model.js';
 import {renderSlide,prepareFonts,prepareWordmarks,measureInk} from './render.js';
-import {clampIndex,WheelPager} from './navigation.js';
+import {clampIndex,WheelPager,bindFullscreenControls} from './navigation.js';
 const $=s=>document.querySelector(s),host=$('#slide-host'),stage=$('#stage'),wheel=new WheelPager();
-let state={kind:'model',deck:{title:'Rocket Tech',width:1920,height:1080,slides:[]},index:0,pdf:null,original:null},generation=0,toastTimer,controlsTimer,busy=false,overviewOpen=false,overviewObserver,ready=false;
+let state={kind:'model',deck:{title:'Rocket Tech',width:1920,height:1080,slides:[]},index:0,pdf:null,original:null},generation=0,toastTimer,busy=false,overviewOpen=false,overviewObserver,ready=false;
 const demo=()=>validateDeck(createDemoDeck(measureInk));
 let viewTransition;
 function transitionView(change){
@@ -45,15 +45,15 @@ const go=delta=>show(state.index+delta);
 function closeMenu(){$('#export-menu').hidden=true;$('#export').setAttribute('aria-expanded','false');}
 function closeOverview(){const wasOpen=overviewOpen;overviewOpen=false;overviewObserver?.disconnect();document.body.classList.remove('overview-mode');$('#overview-screen').hidden=true;stage.setAttribute('aria-label','Слайд презентации');if(wasOpen)wheel.reset();fit();}
 function closeDialogs(){for(const d of document.querySelectorAll('dialog[open]'))d.close();closeOverview();wheel.reset();}
-function controls(){document.body.classList.add('controls-visible');clearTimeout(controlsTimer);controlsTimer=setTimeout(()=>{if(!document.querySelector('.bottom-bar:focus-within')&&!modalOpen())document.body.classList.remove('controls-visible');},2400);}
+bindFullscreenControls({onFullscreenChange:()=>fit()});
 $('#previous').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
 $('#export').onclick=()=>{const open=$('#export-menu').hidden;$('#export-menu').hidden=!open;$('#export').setAttribute('aria-expanded',String(open));};
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-anchor'))closeMenu();});
 $('#open').onclick=()=>{if(!ready)return;closeMenu();$('#open-dialog').showModal();};
 for(const b of document.querySelectorAll('.close-dialog'))b.onclick=()=>b.closest('dialog').close();
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});d.addEventListener('close',()=>wheel.reset());}
-async function fullScreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();controls();}catch{toast('Полноэкранный режим недоступен в этом браузере.');}}
-$('#fullscreen').onclick=fullScreen;document.addEventListener('fullscreenchange',()=>{fit();controls();});
+async function fullScreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('Полноэкранный режим недоступен в этом браузере.');}}
+$('#fullscreen').onclick=fullScreen;
 $('#counter').onclick=()=>{const d=$('#goto-dialog');d.returnValue='cancel';$('#slide-number').value=state.index+1;d.showModal();$('#slide-number').focus();$('#slide-number').select();};
 $('#goto-dialog').addEventListener('close',()=>{if($('#goto-dialog').returnValue==='go'){const n=Number($('#slide-number').value);if(Number.isInteger(n)&&n>=1&&n<=count())show(n-1);}});
 function buildOverview(){
@@ -92,7 +92,7 @@ let pointer;
 stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!overviewOpen)pointer={x:e.clientX,y:e.clientY,id:e.pointerId};});
 stage.addEventListener('pointercancel',()=>pointer=null);
 stage.addEventListener('pointerup',e=>{if(!pointer||e.pointerId!==pointer.id)return;const dx=pointer.x-e.clientX,dy=pointer.y-e.clientY;pointer=null;const d=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(d)>45)go(Math.sign(d));});
-document.addEventListener('pointermove',controls);document.addEventListener('focusin',controls);window.addEventListener('resize',()=>fit());
+window.addEventListener('resize',()=>fit());
 window.addEventListener('hashchange',()=>{const n=Number(new URLSearchParams(location.hash.slice(1)).get('slide'));if(Number.isInteger(n)&&n>0)show(n-1);});
 const fileData=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Не удалось прочитать файл.'));reader.readAsDataURL(file);});
 async function replaceState(next){const old=state.pdf;state=next;wheel.reset();closeDialogs();await show(0,{animate:false});if(old&&old!==next.pdf)await old.destroy();}

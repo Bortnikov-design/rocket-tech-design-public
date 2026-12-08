@@ -39,3 +39,15 @@ body{grid-template-columns:minmax(0,1fr)}
 .bottom-bar{grid-row:3;grid-column:1}
 html:fullscreen .topbar,body:fullscreen .topbar{display:none!important}
 html:fullscreen body.controls-visible .topbar{display:none!important}
+
+/* Fullscreen chrome follows pointer motion, leaving the slide on pure black. */
+html:fullscreen,html:fullscreen body,body:fullscreen,html:fullscreen #stage,body:fullscreen #stage{background:#000}
+html:fullscreen #slide-host,body:fullscreen #slide-host{box-shadow:none;border-radius:0;background:#000}
+html:fullscreen .bottom-bar,body:fullscreen .bottom-bar{position:fixed;bottom:12px;left:0;right:0;height:56px;opacity:0;pointer-events:none;transition:opacity .35s ease}
+html:fullscreen .progress,body:fullscreen .progress{opacity:0;pointer-events:none;background:rgba(255,255,255,.08);transition:opacity .35s ease}
+html:fullscreen #progress-fill,body:fullscreen #progress-fill{background:rgba(255,255,255,.35)}
+html:fullscreen body.controls-visible .bottom-bar,body:fullscreen.controls-visible .bottom-bar,html:fullscreen body.controls-visible .progress,body:fullscreen.controls-visible .progress{opacity:1;pointer-events:auto}
+html:fullscreen .pager,body:fullscreen .pager{background:rgba(20,20,20,.85);border-color:rgba(255,255,255,.12);box-shadow:none;color:#ccc}
+html:fullscreen #total,html:fullscreen .slash,body:fullscreen #total,body:fullscreen .slash{color:#777}
+html:fullscreen .pager-divider,body:fullscreen .pager-divider{background:#333}
+html:fullscreen .icon-button:hover,html:fullscreen #counter:hover,body:fullscreen .icon-button:hover,body:fullscreen #counter:hover{background:#ffffff14}
