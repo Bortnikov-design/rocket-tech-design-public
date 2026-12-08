@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import layout from '../pptx/slide-layout.js';
 import {resolveRocketTechFonts} from './fonts.mjs';
 export {resolveRocketTechFonts, rocketTechTypeface} from './fonts.mjs';
+export {asArtifactFill} from './fill.mjs';
 
 const {TOK, SLIDE, SAFE, FOOTER_STYLE, BLEED_BACKGROUNDS, assertContentBox, assertFooterAnchors,
   isFooterText, footerRows, lightAccentNumberFill} = layout;
